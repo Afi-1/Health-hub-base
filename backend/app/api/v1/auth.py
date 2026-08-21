@@ -13,6 +13,15 @@ from app.services.auth_service import (
     revoke_refresh_token,
 )
 
+from pydantic import BaseModel
+
+from app.services.verification_service import (
+    create_email_verification_token,
+    create_password_reset_token,
+    reset_password,
+    verify_email,
+)
+
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 REFRESH_COOKIE_NAME = "refresh_token"
@@ -58,3 +67,46 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     if raw_refresh:
         revoke_refresh_token(db, raw_refresh)
     response.delete_cookie(REFRESH_COOKIE_NAME)
+
+
+class TokenActionRequest(BaseModel):
+    token: str
+
+
+class PasswordResetRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+class EmailRequest(BaseModel):
+    email: str
+
+
+@router.post("/request-verification", status_code=202)
+def request_verification(payload: EmailRequest, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == payload.email).first()
+    if user and not user.is_verified:
+        create_email_verification_token(db, user)
+    return {"detail": "If that email exists, a verification link has been sent."}
+
+
+@router.post("/verify-email", status_code=200)
+def verify_email_route(payload: TokenActionRequest, db: Session = Depends(get_db)):
+    if not verify_email(db, payload.token):
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+    return {"detail": "Email verified"}
+
+
+@router.post("/request-password-reset", status_code=202)
+def request_password_reset(payload: EmailRequest, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == payload.email).first()
+    if user:
+        create_password_reset_token(db, user)
+    return {"detail": "If that email exists, a reset link has been sent."}
+
+
+@router.post("/reset-password", status_code=200)
+def reset_password_route(payload: PasswordResetRequest, db: Session = Depends(get_db)):
+    if not reset_password(db, payload.token, payload.new_password):
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+    return {"detail": "Password reset successful"}   

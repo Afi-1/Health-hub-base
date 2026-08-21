@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -7,7 +9,7 @@ client = TestClient(app)
 
 
 def test_register_and_login():
-    email = "test@example.com"
+    email = f"test-{uuid.uuid4()}@example.com"
     r = client.post("/api/v1/auth/register", json={"email": email, "password": "supersecret123"})
     assert r.status_code == 201
     assert r.json()["email"] == email
@@ -18,7 +20,8 @@ def test_register_and_login():
 
 
 def test_login_wrong_password_fails():
-    r = client.post("/api/v1/auth/login", json={"email": "test@example.com", "password": "wrong"})
+    email = f"test-{uuid.uuid4()}@example.com"
+    r = client.post("/api/v1/auth/login", json={"email": email, "password": "wrong"})
     assert r.status_code == 401
 
 
