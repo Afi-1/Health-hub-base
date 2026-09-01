@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 from typing import Literal
+from sqlalchemy import Numeric
 
 class WaterIntakeLog(Base):
     __tablename__ = "water_intake_logs"
@@ -92,4 +93,18 @@ class ExerciseLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )    
+
+class WeightLog(Base):
+    __tablename__ = "weight_logs"
+    __table_args__ = (CheckConstraint("weight_kg > 0", name="ck_weight_positive"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    weight_kg: Mapped[float] = mapped_column(Numeric(5, 2), nullable=False)
+    logged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
     

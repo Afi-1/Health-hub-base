@@ -6,6 +6,8 @@ from app.api.v1.tracking import router as water_router, sleep_router
 
 from app.api.v1.tracking import router as water_router, sleep_router, exercise_router
 
+from app.api.v1.tracking import router as water_router, sleep_router, exercise_router, weight_router
+
 app = FastAPI(title="HealthHub API", version="0.1.0")
 
 app.include_router(water_router, prefix="/api/v1")
@@ -24,3 +26,9 @@ def health_check():
 app.include_router(water_router, prefix="/api/v1")
 app.include_router(sleep_router, prefix="/api/v1")
 app.include_router(exercise_router, prefix="/api/v1")
+
+
+app.include_router(water_router, prefix="/api/v1")
+app.include_router(sleep_router, prefix="/api/v1")
+app.include_router(exercise_router, prefix="/api/v1")
+app.include_router(weight_router, prefix="/api/v1")

@@ -132,4 +132,65 @@ def remove_exercise_log(
     try:
         delete_exercise_log(db, user.id, log_id)
     except NotFoundError:
-        raise HTTPException(status_code=404, detail="Exercise log not found")    
+        raise HTTPException(status_code=404, detail="Exercise log not found") 
+
+from app.schemas.tracking import WeightLogCreate, WeightLogRead, WeightLogUpdate
+from app.services.tracking_service import (
+    create_weight_log,
+    delete_weight_log,
+    get_weight_log,
+    list_weight_logs,
+    update_weight_log,
+)
+
+weight_router = APIRouter(prefix="/tracking/weight", tags=["tracking"])
+
+
+@weight_router.post("", response_model=WeightLogRead, status_code=201)
+def log_weight(
+    payload: WeightLogCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return create_weight_log(db, user.id, payload.weight_kg, payload.logged_at)
+
+
+@weight_router.get("", response_model=list[WeightLogRead])
+def get_weight_logs(
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return list_weight_logs(db, user.id, limit, offset)
+
+
+@weight_router.get("/{log_id}", response_model=WeightLogRead)
+def get_single_weight_log(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        return get_weight_log(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Weight log not found")
+
+
+@weight_router.patch("/{log_id}", response_model=WeightLogRead)
+def edit_weight_log(
+    log_id: uuid.UUID,
+    payload: WeightLogUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return update_weight_log(db, user.id, log_id, payload.model_dump(exclude_unset=True))
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Weight log not found")
+
+
+@weight_router.delete("/{log_id}", status_code=204)
+def remove_weight_log(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        delete_weight_log(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Weight log not found")       
