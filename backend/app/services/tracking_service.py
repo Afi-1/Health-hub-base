@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from app.models.tracking import SleepLog
 from app.core.exceptions import NotFoundError
 
+from app.models.tracking import ExerciseLog
+
 def create_sleep_log(db: Session, user_id: uuid.UUID, sleep_start, sleep_end, quality_rating) -> SleepLog:
     log = SleepLog(
         user_id=user_id, sleep_start=sleep_start, sleep_end=sleep_end, quality_rating=quality_rating
@@ -47,3 +49,50 @@ def delete_sleep_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> None
     log = get_sleep_log(db, user_id, log_id)
     db.delete(log)
     db.commit()
+
+def create_exercise_log(db: Session, user_id: uuid.UUID, activity_type, duration_minutes, intensity, logged_at) -> ExerciseLog:
+    log = ExerciseLog(
+        user_id=user_id,
+        activity_type=activity_type,
+        duration_minutes=duration_minutes,
+        intensity=intensity,
+        logged_at=logged_at,
+    )
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def list_exercise_logs(db: Session, user_id: uuid.UUID, limit: int = 50, offset: int = 0):
+    return (
+        db.query(ExerciseLog)
+        .filter(ExerciseLog.user_id == user_id)
+        .order_by(ExerciseLog.logged_at.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+
+def get_exercise_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> ExerciseLog:
+    log = db.query(ExerciseLog).filter(ExerciseLog.id == log_id, ExerciseLog.user_id == user_id).first()
+    if not log:
+        raise NotFoundError("Exercise log not found")
+    return log
+
+
+def update_exercise_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID, updates: dict) -> ExerciseLog:
+    log = get_exercise_log(db, user_id, log_id)
+    for field, value in updates.items():
+        if value is not None:
+            setattr(log, field, value)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def delete_exercise_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> None:
+    log = get_exercise_log(db, user_id, log_id)
+    db.delete(log)
+    db.commit()    

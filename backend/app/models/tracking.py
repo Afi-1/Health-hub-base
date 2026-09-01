@@ -1,12 +1,13 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Enum
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
+from typing import Literal
 
 class WaterIntakeLog(Base):
     __tablename__ = "water_intake_logs"
@@ -68,3 +69,27 @@ class SleepLog(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )    
+
+
+
+
+class ExerciseLog(Base):
+    __tablename__ = "exercise_logs"
+    __table_args__ = (
+        CheckConstraint("duration_minutes > 0", name="ck_exercise_duration_positive"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    activity_type: Mapped[str] = mapped_column(String, nullable=False)
+    duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
+    intensity: Mapped[Literal["low", "moderate", "high"] | None] = mapped_column(
+        Enum("low", "moderate", "high", name="exercise_intensity"), nullable=True
+    )
+    logged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )    
+    

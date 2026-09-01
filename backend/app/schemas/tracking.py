@@ -3,6 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from typing import Literal
 
 class SleepLogCreate(BaseModel):
     sleep_start: datetime
@@ -30,3 +31,26 @@ class SleepLogRead(BaseModel):
     sleep_end: datetime
     quality_rating: int | None
     created_at: datetime
+
+class ExerciseLogCreate(BaseModel):
+    activity_type: str = Field(min_length=1, max_length=100)
+    duration_minutes: int = Field(gt=0)
+    intensity: Literal["low", "moderate", "high"] | None = None
+    logged_at: datetime
+
+
+class ExerciseLogUpdate(BaseModel):
+    activity_type: str | None = Field(default=None, min_length=1, max_length=100)
+    duration_minutes: int | None = Field(default=None, gt=0)
+    intensity: Literal["low", "moderate", "high"] | None = None
+    logged_at: datetime | None = None
+
+
+class ExerciseLogRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    activity_type: str
+    duration_minutes: int
+    intensity: str | None
+    logged_at: datetime
+    created_at: datetime    
