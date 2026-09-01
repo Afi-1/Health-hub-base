@@ -10,6 +10,9 @@ from app.db.base import Base
 from typing import Literal
 from sqlalchemy import Numeric
 
+from sqlalchemy import Text
+
+
 class WaterIntakeLog(Base):
     __tablename__ = "water_intake_logs"
     __table_args__ = (CheckConstraint("amount_ml > 0", name="ck_water_amount_positive"),)
@@ -107,4 +110,20 @@ class WeightLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
-    
+
+class MoodCheckin(Base):
+    __tablename__ = "mood_checkins"
+    __table_args__ = (
+        CheckConstraint("mood_rating BETWEEN 1 AND 5", name="ck_mood_rating_range"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    mood_rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    logged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )    

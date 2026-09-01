@@ -71,3 +71,23 @@ class WeightLogRead(BaseModel):
     weight_kg: float
     logged_at: datetime
     created_at: datetime    
+
+class MoodCheckinCreate(BaseModel):
+    mood_rating: int = Field(ge=1, le=5)
+    notes: str | None = Field(default=None, max_length=2000)
+    logged_at: datetime
+
+
+class MoodCheckinUpdate(BaseModel):
+    mood_rating: int | None = Field(default=None, ge=1, le=5)
+    notes: str | None = Field(default=None, max_length=2000)
+    logged_at: datetime | None = None
+
+
+class MoodCheckinRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    mood_rating: int
+    notes: str | None
+    logged_at: datetime
+    created_at: datetime    

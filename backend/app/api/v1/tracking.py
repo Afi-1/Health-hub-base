@@ -193,4 +193,65 @@ def remove_weight_log(
     try:
         delete_weight_log(db, user.id, log_id)
     except NotFoundError:
-        raise HTTPException(status_code=404, detail="Weight log not found")       
+        raise HTTPException(status_code=404, detail="Weight log not found")     
+
+from app.schemas.tracking import MoodCheckinCreate, MoodCheckinRead, MoodCheckinUpdate
+from app.services.tracking_service import (
+    create_mood_checkin,
+    delete_mood_checkin,
+    get_mood_checkin,
+    list_mood_checkins,
+    update_mood_checkin,
+)
+
+mood_router = APIRouter(prefix="/tracking/mood", tags=["tracking"])
+
+
+@mood_router.post("", response_model=MoodCheckinRead, status_code=201)
+def log_mood(
+    payload: MoodCheckinCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return create_mood_checkin(db, user.id, payload.mood_rating, payload.notes, payload.logged_at)
+
+
+@mood_router.get("", response_model=list[MoodCheckinRead])
+def get_mood_checkins(
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return list_mood_checkins(db, user.id, limit, offset)
+
+
+@mood_router.get("/{log_id}", response_model=MoodCheckinRead)
+def get_single_mood_checkin(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        return get_mood_checkin(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Mood check-in not found")
+
+
+@mood_router.patch("/{log_id}", response_model=MoodCheckinRead)
+def edit_mood_checkin(
+    log_id: uuid.UUID,
+    payload: MoodCheckinUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return update_mood_checkin(db, user.id, log_id, payload.model_dump(exclude_unset=True))
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Mood check-in not found")
+
+
+@mood_router.delete("/{log_id}", status_code=204)
+def remove_mood_checkin(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        delete_mood_checkin(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Mood check-in not found")      

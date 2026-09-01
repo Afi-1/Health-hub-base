@@ -139,4 +139,48 @@ def update_weight_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID, update
 def delete_weight_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> None:
     log = get_weight_log(db, user_id, log_id)
     db.delete(log)
-    db.commit()       
+    db.commit() 
+
+from app.models.tracking import MoodCheckin
+
+
+def create_mood_checkin(db: Session, user_id: uuid.UUID, mood_rating, notes, logged_at) -> MoodCheckin:
+    log = MoodCheckin(user_id=user_id, mood_rating=mood_rating, notes=notes, logged_at=logged_at)
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def list_mood_checkins(db: Session, user_id: uuid.UUID, limit: int = 50, offset: int = 0):
+    return (
+        db.query(MoodCheckin)
+        .filter(MoodCheckin.user_id == user_id)
+        .order_by(MoodCheckin.logged_at.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+
+def get_mood_checkin(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> MoodCheckin:
+    log = db.query(MoodCheckin).filter(MoodCheckin.id == log_id, MoodCheckin.user_id == user_id).first()
+    if not log:
+        raise NotFoundError("Mood check-in not found")
+    return log
+
+
+def update_mood_checkin(db: Session, user_id: uuid.UUID, log_id: uuid.UUID, updates: dict) -> MoodCheckin:
+    log = get_mood_checkin(db, user_id, log_id)
+    for field, value in updates.items():
+        if value is not None:
+            setattr(log, field, value)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def delete_mood_checkin(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> None:
+    log = get_mood_checkin(db, user_id, log_id)
+    db.delete(log)
+    db.commit()          
