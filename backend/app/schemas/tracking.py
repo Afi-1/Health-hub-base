@@ -5,6 +5,23 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from typing import Literal
 
+class WaterIntakeLogCreate(BaseModel):
+    amount_ml: int = Field(gt=0, le=5000)
+    logged_at: datetime
+
+
+class WaterIntakeLogUpdate(BaseModel):
+    amount_ml: int | None = Field(default=None, gt=0, le=5000)
+    logged_at: datetime | None = None
+
+
+class WaterIntakeLogRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    amount_ml: int
+    logged_at: datetime
+    created_at: datetime
+
 class SleepLogCreate(BaseModel):
     sleep_start: datetime
     sleep_end: datetime
@@ -90,4 +107,27 @@ class MoodCheckinRead(BaseModel):
     mood_rating: int
     notes: str | None
     logged_at: datetime
-    created_at: datetime    
+    created_at: datetime
+
+class SymptomJournalEntryCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    severity: int | None = Field(default=None, ge=1, le=5)
+    logged_at: datetime
+
+
+class SymptomJournalEntryUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    severity: int | None = Field(default=None, ge=1, le=5)
+    logged_at: datetime | None = None
+
+
+class SymptomJournalEntryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    title: str
+    description: str | None
+    severity: int | None
+    logged_at: datetime
+    created_at: datetime

@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, Request
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import get_current_user
 from app.db.session import get_db
+from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse
 from app.schemas.user import UserRead, UserRegister
 from app.services.auth_service import (
@@ -59,6 +61,11 @@ def refresh(request: Request, db: Session = Depends(get_db)):
     except AuthError as e:
         raise HTTPException(status_code=401, detail=str(e))
     return TokenResponse(access_token=access_token)
+
+
+@router.get("/me", response_model=UserRead)
+def get_me(user: User = Depends(get_current_user)):
+    return user
 
 
 @router.post("/logout", status_code=204)

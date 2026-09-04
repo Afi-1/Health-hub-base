@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
+
+  --color-primary: #4F7DF3;
+  --color-dark: #172B4D;
+  --color-bg: #F7F9FC;
+  --color-card: #FFFFFF;
+  --color-text: #172B4D;
+  --color-muted: #7A8499;
+  --color-lavender: #8B7CF6;
+  --color-success: #35B779;
+  --color-warning: #F4B942;
+  --color-balance: #731B9C;
+  --color-rose: #E8739C;
+  --color-border: rgba(23, 43, 77, 0.08);
+
+  --color-primary-soft: #EAF0FE;
+  --color-balance-soft: #F3E8F8;
+  --color-lavender-soft: #F0EDFE;
+  --color-success-soft: #E7F7EF;
+  --color-warning-soft: #FDF3E0;
+  --color-rose-soft: #FBEAF0;
+
+  --shadow-card: 0 1px 2px rgba(23, 43, 77, 0.04), 0 8px 20px rgba(23, 43, 77, 0.06);
+  --shadow-card-lg: 0 1px 2px rgba(23, 43, 77, 0.04), 0 10px 28px rgba(23, 43, 77, 0.07);
+  --shadow-float: 0 10px 28px rgba(23, 43, 77, 0.22);
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.press {
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.press:active {
+  opacity: 0.72;
+  transform: scale(0.98);
+}
+
+.ring-transition circle {
+  transition: stroke-dasharray 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}

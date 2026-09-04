@@ -12,6 +12,7 @@ dependencies = [
      "bcrypt==4.0.1",
     "pyjwt",
     "python-multipart",
+    "httpx",
 ]
 
 [project.optional-dependencies]

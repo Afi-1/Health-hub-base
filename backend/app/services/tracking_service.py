@@ -6,6 +6,50 @@ from app.models.tracking import SleepLog
 from app.core.exceptions import NotFoundError
 
 from app.models.tracking import ExerciseLog
+from app.models.tracking import WaterIntakeLog
+
+
+def create_water_intake_log(db: Session, user_id: uuid.UUID, amount_ml, logged_at) -> WaterIntakeLog:
+    log = WaterIntakeLog(user_id=user_id, amount_ml=amount_ml, logged_at=logged_at)
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def list_water_intake_logs(db: Session, user_id: uuid.UUID, limit: int = 50, offset: int = 0):
+    return (
+        db.query(WaterIntakeLog)
+        .filter(WaterIntakeLog.user_id == user_id)
+        .order_by(WaterIntakeLog.logged_at.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+
+def get_water_intake_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> WaterIntakeLog:
+    log = db.query(WaterIntakeLog).filter(WaterIntakeLog.id == log_id, WaterIntakeLog.user_id == user_id).first()
+    if not log:
+        raise NotFoundError("Water intake log not found")
+    return log
+
+
+def update_water_intake_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID, updates: dict) -> WaterIntakeLog:
+    log = get_water_intake_log(db, user_id, log_id)
+    for field, value in updates.items():
+        if value is not None:
+            setattr(log, field, value)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def delete_water_intake_log(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> None:
+    log = get_water_intake_log(db, user_id, log_id)
+    db.delete(log)
+    db.commit()
+
 
 def create_sleep_log(db: Session, user_id: uuid.UUID, sleep_start, sleep_end, quality_rating) -> SleepLog:
     log = SleepLog(
@@ -183,4 +227,54 @@ def update_mood_checkin(db: Session, user_id: uuid.UUID, log_id: uuid.UUID, upda
 def delete_mood_checkin(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> None:
     log = get_mood_checkin(db, user_id, log_id)
     db.delete(log)
-    db.commit()          
+    db.commit()
+
+from app.models.tracking import SymptomJournalEntry
+
+
+def create_symptom_journal_entry(db: Session, user_id: uuid.UUID, title, description, severity, logged_at) -> SymptomJournalEntry:
+    log = SymptomJournalEntry(
+        user_id=user_id, title=title, description=description, severity=severity, logged_at=logged_at
+    )
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def list_symptom_journal_entries(db: Session, user_id: uuid.UUID, limit: int = 50, offset: int = 0):
+    return (
+        db.query(SymptomJournalEntry)
+        .filter(SymptomJournalEntry.user_id == user_id)
+        .order_by(SymptomJournalEntry.logged_at.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+
+def get_symptom_journal_entry(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> SymptomJournalEntry:
+    log = (
+        db.query(SymptomJournalEntry)
+        .filter(SymptomJournalEntry.id == log_id, SymptomJournalEntry.user_id == user_id)
+        .first()
+    )
+    if not log:
+        raise NotFoundError("Symptom journal entry not found")
+    return log
+
+
+def update_symptom_journal_entry(db: Session, user_id: uuid.UUID, log_id: uuid.UUID, updates: dict) -> SymptomJournalEntry:
+    log = get_symptom_journal_entry(db, user_id, log_id)
+    for field, value in updates.items():
+        if value is not None:
+            setattr(log, field, value)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def delete_symptom_journal_entry(db: Session, user_id: uuid.UUID, log_id: uuid.UUID) -> None:
+    log = get_symptom_journal_entry(db, user_id, log_id)
+    db.delete(log)
+    db.commit()

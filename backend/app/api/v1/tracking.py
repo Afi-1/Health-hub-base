@@ -26,7 +26,67 @@ from app.services.tracking_service import (
     update_exercise_log,
 )
 
+from app.schemas.tracking import WaterIntakeLogCreate, WaterIntakeLogRead, WaterIntakeLogUpdate
+from app.services.tracking_service import (
+    create_water_intake_log,
+    delete_water_intake_log,
+    get_water_intake_log,
+    list_water_intake_logs,
+    update_water_intake_log,
+)
+
 router = APIRouter(prefix="/tracking/water", tags=["tracking"])
+
+
+@router.post("", response_model=WaterIntakeLogRead, status_code=201)
+def log_water(
+    payload: WaterIntakeLogCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return create_water_intake_log(db, user.id, payload.amount_ml, payload.logged_at)
+
+
+@router.get("", response_model=list[WaterIntakeLogRead])
+def get_water_logs(
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return list_water_intake_logs(db, user.id, limit, offset)
+
+
+@router.get("/{log_id}", response_model=WaterIntakeLogRead)
+def get_single_water_log(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        return get_water_intake_log(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Water intake log not found")
+
+
+@router.patch("/{log_id}", response_model=WaterIntakeLogRead)
+def edit_water_log(
+    log_id: uuid.UUID,
+    payload: WaterIntakeLogUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return update_water_intake_log(db, user.id, log_id, payload.model_dump(exclude_unset=True))
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Water intake log not found")
+
+
+@router.delete("/{log_id}", status_code=204)
+def remove_water_log(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        delete_water_intake_log(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Water intake log not found")
+
 
 sleep_router = APIRouter(prefix="/tracking/sleep", tags=["tracking"])
 
@@ -254,4 +314,67 @@ def remove_mood_checkin(
     try:
         delete_mood_checkin(db, user.id, log_id)
     except NotFoundError:
-        raise HTTPException(status_code=404, detail="Mood check-in not found")      
+        raise HTTPException(status_code=404, detail="Mood check-in not found")
+
+from app.schemas.tracking import SymptomJournalEntryCreate, SymptomJournalEntryRead, SymptomJournalEntryUpdate
+from app.services.tracking_service import (
+    create_symptom_journal_entry,
+    delete_symptom_journal_entry,
+    get_symptom_journal_entry,
+    list_symptom_journal_entries,
+    update_symptom_journal_entry,
+)
+
+symptom_router = APIRouter(prefix="/tracking/symptoms", tags=["tracking"])
+
+
+@symptom_router.post("", response_model=SymptomJournalEntryRead, status_code=201)
+def log_symptom_journal_entry(
+    payload: SymptomJournalEntryCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return create_symptom_journal_entry(
+        db, user.id, payload.title, payload.description, payload.severity, payload.logged_at
+    )
+
+
+@symptom_router.get("", response_model=list[SymptomJournalEntryRead])
+def get_symptom_journal_entries(
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return list_symptom_journal_entries(db, user.id, limit, offset)
+
+
+@symptom_router.get("/{log_id}", response_model=SymptomJournalEntryRead)
+def get_single_symptom_journal_entry(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        return get_symptom_journal_entry(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Symptom journal entry not found")
+
+
+@symptom_router.patch("/{log_id}", response_model=SymptomJournalEntryRead)
+def edit_symptom_journal_entry(
+    log_id: uuid.UUID,
+    payload: SymptomJournalEntryUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return update_symptom_journal_entry(db, user.id, log_id, payload.model_dump(exclude_unset=True))
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Symptom journal entry not found")
+
+
+@symptom_router.delete("/{log_id}", status_code=204)
+def remove_symptom_journal_entry(
+    log_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    try:
+        delete_symptom_journal_entry(db, user.id, log_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Symptom journal entry not found")

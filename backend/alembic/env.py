@@ -22,6 +22,19 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 from app.core.config import settings
 from app.db.base import Base
 from app.models.user import User, RefreshToken  # noqa: F401
+from app.models.tracking import WaterIntakeLog
+from app.models.tracking import SymptomJournalEntry  # noqa: F401
+from app.models.food_catalog import (  # noqa: F401
+    FoodCategory,
+    Food,
+    ServingSize,
+    FoodNutritionFact,
+    FoodMicronutrient,
+    FoodAllergen,
+)
+from app.models.meal import SavedFood, Meal, MealItem  # noqa: F401
+from app.models.meal_log import MealLog, MealLogItem  # noqa: F401
+from app.models.nutrition_goal import NutritionGoal  # noqa: F401
 
 config.set_main_option("sqlalchemy.url", settings.database_url)
 target_metadata = Base.metadata

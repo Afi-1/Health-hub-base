@@ -31,6 +31,8 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
     user = db.query(User).filter(User.email == email).first()
     if not user or not verify_password(password, user.password_hash):
         raise AuthError("Invalid email or password")
+    if not user.is_active:
+        raise AuthError("Account is deactivated")
     return user
 
 

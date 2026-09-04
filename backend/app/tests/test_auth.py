@@ -19,6 +19,19 @@ def test_register_and_login():
     assert "access_token" in r.json()
 
 
+def test_get_me_returns_current_user():
+    email = f"test-{uuid.uuid4()}@example.com"
+    client.post("/api/v1/auth/register", json={"email": email, "password": "supersecret123"})
+    login_res = client.post("/api/v1/auth/login", json={"email": email, "password": "supersecret123"})
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    r = client.get("/api/v1/auth/me", headers=headers)
+    assert r.status_code == 200
+    assert r.json()["email"] == email
+
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
 def test_login_wrong_password_fails():
     email = f"test-{uuid.uuid4()}@example.com"
     r = client.post("/api/v1/auth/login", json={"email": email, "password": "wrong"})
