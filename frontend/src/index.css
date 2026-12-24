@@ -11,37 +11,38 @@
 @theme {
   --font-sans: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
 
-  --color-primary: #4F7DF3;
-  --color-primary-strong: #3A66DB;
-  --color-dark: #172B4D;
-  --color-bg: #F5F7FB;
+  /* Vivid, high-energy palette: each tracker owns one saturated hue + a matching gradient. */
+  --color-primary: #2962FF;
+  --color-primary-strong: #1A4DE0;
+  --color-dark: #141B3D;
+  --color-bg: #F4F5FF;
   --color-card: #FFFFFF;
   --color-elevated: #FFFFFF;
-  --color-text: #172B4D;
-  --color-muted: #6B7590;
-  --color-subtle: #F0F3F9;
-  --color-track: #EAEEF5;
-  --color-border: rgba(23, 43, 77, 0.08);
-  --color-border-strong: rgba(23, 43, 77, 0.16);
+  --color-text: #141B3D;
+  --color-muted: #636B8F;
+  --color-subtle: #EEF0FD;
+  --color-track: #E6E9FA;
+  --color-border: rgba(20, 27, 61, 0.08);
+  --color-border-strong: rgba(20, 27, 61, 0.16);
 
-  --color-lavender: #8B7CF6;
-  --color-success: #2FAE6E;
-  --color-warning: #E9A92C;
-  --color-balance: #8A2BB8;
-  --color-rose: #E5638F;
-  --color-teal: #17A2B8;
+  --color-lavender: #7B4DFF;
+  --color-success: #00A86B;
+  --color-warning: #FF9800;
+  --color-balance: #FF5722;
+  --color-rose: #FF2D78;
+  --color-teal: #00B4D8;
 
-  --color-primary-soft: #EAF0FE;
-  --color-balance-soft: #F4E9FA;
-  --color-lavender-soft: #F0EDFE;
-  --color-success-soft: #E6F6EE;
-  --color-warning-soft: #FDF3E0;
-  --color-rose-soft: #FCEAF0;
-  --color-teal-soft: #E3F5F8;
+  --color-primary-soft: #E3EBFF;
+  --color-balance-soft: #FFE9E0;
+  --color-lavender-soft: #EEE6FF;
+  --color-success-soft: #DCF7EB;
+  --color-warning-soft: #FFF1D6;
+  --color-rose-soft: #FFE3EE;
+  --color-teal-soft: #DCF5FB;
 
-  --shadow-card: 0 1px 2px rgba(23, 43, 77, 0.04), 0 8px 20px rgba(23, 43, 77, 0.05);
-  --shadow-card-lg: 0 1px 2px rgba(23, 43, 77, 0.04), 0 12px 32px rgba(23, 43, 77, 0.08);
-  --shadow-float: 0 12px 32px rgba(23, 43, 77, 0.24);
+  --shadow-card: 0 1px 2px rgba(41, 52, 140, 0.05), 0 10px 24px rgba(41, 52, 140, 0.07);
+  --shadow-card-lg: 0 1px 2px rgba(41, 52, 140, 0.05), 0 16px 40px rgba(41, 52, 140, 0.12);
+  --shadow-float: 0 14px 36px rgba(41, 52, 140, 0.28);
 
   --animate-page: page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-toast-in: toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -74,37 +75,95 @@
 .dark {
   color-scheme: dark;
 
-  --color-primary: #6B93FF;
-  --color-primary-strong: #86A7FF;
-  --color-dark: #2B3A5C;
-  --color-bg: #0A0F1C;
-  --color-card: #121A2B;
-  --color-elevated: #172136;
-  --color-text: #E7ECF6;
-  --color-muted: #8E99B3;
-  --color-subtle: #182238;
-  --color-track: #1F2A42;
+  --color-primary: #5C8BFF;
+  --color-primary-strong: #7EA2FF;
+  --color-dark: #262B5C;
+  --color-bg: #090A1A;
+  --color-card: #13152C;
+  --color-elevated: #1A1D3A;
+  --color-text: #EEF0FF;
+  --color-muted: #9096B8;
+  --color-subtle: #1A1D38;
+  --color-track: #242849;
   --color-border: rgba(255, 255, 255, 0.07);
   --color-border-strong: rgba(255, 255, 255, 0.14);
 
-  --color-lavender: #A396FF;
-  --color-success: #3FCB86;
-  --color-warning: #F5BE4F;
-  --color-balance: #C26BEB;
-  --color-rose: #F47CA5;
-  --color-teal: #3CC4D9;
+  --color-lavender: #A585FF;
+  --color-success: #2EE59D;
+  --color-warning: #FFC23D;
+  --color-balance: #FF7A4D;
+  --color-rose: #FF5C9D;
+  --color-teal: #33D6F2;
 
-  --color-primary-soft: rgba(107, 147, 255, 0.15);
-  --color-balance-soft: rgba(194, 107, 235, 0.15);
-  --color-lavender-soft: rgba(163, 150, 255, 0.15);
-  --color-success-soft: rgba(63, 203, 134, 0.14);
-  --color-warning-soft: rgba(245, 190, 79, 0.14);
-  --color-rose-soft: rgba(244, 124, 165, 0.14);
-  --color-teal-soft: rgba(60, 196, 217, 0.14);
+  --color-primary-soft: rgba(92, 139, 255, 0.17);
+  --color-balance-soft: rgba(255, 122, 77, 0.16);
+  --color-lavender-soft: rgba(165, 133, 255, 0.17);
+  --color-success-soft: rgba(46, 229, 157, 0.14);
+  --color-warning-soft: rgba(255, 194, 61, 0.15);
+  --color-rose-soft: rgba(255, 92, 157, 0.16);
+  --color-teal-soft: rgba(51, 214, 242, 0.15);
 
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
   --shadow-card-lg: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 36px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* Gradients. Same in both themes: saturated hues read well on light and dark surfaces. */
+:root {
+  --grad-brand: linear-gradient(135deg, #2962FF 0%, #7B4DFF 52%, #FF2D78 100%);
+  --grad-button: linear-gradient(135deg, #2962FF 0%, #7B4DFF 100%);
+  --grad-primary: linear-gradient(135deg, #00B8FF 0%, #2962FF 100%);
+  --grad-balance: linear-gradient(135deg, #FFB300 0%, #FF5722 100%);
+  --grad-lavender: linear-gradient(135deg, #C06BFF 0%, #6A3DFF 100%);
+  --grad-success: linear-gradient(135deg, #3BE8A0 0%, #00A86B 100%);
+  --grad-warning: linear-gradient(135deg, #FFD54F 0%, #FF9100 100%);
+  --grad-rose: linear-gradient(135deg, #FF80B5 0%, #FF2D78 100%);
+  --grad-teal: linear-gradient(135deg, #3EEAD0 0%, #00A3D9 100%);
+  --grad-sunset: linear-gradient(135deg, #FF9100 0%, #FF2D78 55%, #7B4DFF 100%);
+}
+
+.bg-grad-brand { background-image: var(--grad-brand); }
+.bg-grad-button { background-image: var(--grad-button); }
+.bg-grad-primary { background-image: var(--grad-primary); }
+.bg-grad-balance { background-image: var(--grad-balance); }
+.bg-grad-lavender { background-image: var(--grad-lavender); }
+.bg-grad-success { background-image: var(--grad-success); }
+.bg-grad-warning { background-image: var(--grad-warning); }
+.bg-grad-rose { background-image: var(--grad-rose); }
+.bg-grad-teal { background-image: var(--grad-teal); }
+.bg-grad-sunset { background-image: var(--grad-sunset); }
+
+/* Coloured glow under gradient tiles */
+.glow-primary { box-shadow: 0 10px 22px -10px var(--color-primary); }
+.glow-balance { box-shadow: 0 10px 22px -10px var(--color-balance); }
+.glow-lavender { box-shadow: 0 10px 22px -10px var(--color-lavender); }
+.glow-success { box-shadow: 0 10px 22px -10px var(--color-success); }
+.glow-warning { box-shadow: 0 10px 22px -10px var(--color-warning); }
+.glow-rose { box-shadow: 0 10px 22px -10px var(--color-rose); }
+.glow-teal { box-shadow: 0 10px 22px -10px var(--color-teal); }
+.glow-brand { box-shadow: 0 18px 40px -16px color-mix(in oklab, var(--color-lavender) 80%, transparent); }
+
+.text-grad-brand {
+  background-image: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft colourful wash behind the signed-in app */
+.app-bg {
+  isolation: isolate; /* own stacking context: the wash sits above the bg, below everything else */
+}
+.app-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 100% 0%, color-mix(in oklab, var(--color-rose) 10%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 20% 0%, color-mix(in oklab, var(--color-primary) 10%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 80% 100%, color-mix(in oklab, var(--color-lavender) 9%, transparent), transparent 70%);
 }
 
 html {
@@ -197,9 +256,10 @@ input[type='date']::-webkit-calendar-picker-indicator {
 /* Soft brand glow used on the landing page and auth screens */
 .hero-glow {
   background:
-    radial-gradient(60% 60% at 15% 10%, color-mix(in oklab, var(--color-primary) 22%, transparent), transparent 70%),
-    radial-gradient(50% 50% at 90% 20%, color-mix(in oklab, var(--color-lavender) 20%, transparent), transparent 70%),
-    radial-gradient(45% 45% at 60% 95%, color-mix(in oklab, var(--color-rose) 14%, transparent), transparent 70%);
+    radial-gradient(60% 60% at 15% 10%, color-mix(in oklab, var(--color-primary) 30%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 90% 20%, color-mix(in oklab, var(--color-lavender) 28%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 60% 95%, color-mix(in oklab, var(--color-rose) 24%, transparent), transparent 70%),
+    radial-gradient(35% 35% at 5% 90%, color-mix(in oklab, var(--color-warning) 18%, transparent), transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {

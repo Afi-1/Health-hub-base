@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon'
 import { LogRow } from '@/components/LogRow'
 import { Section } from '@/components/PageHeader'
 import { ProgressRing } from '@/components/ProgressRing'
+import { QuoteCard } from '@/components/QuoteCard'
 import { Skeleton, SkeletonRows, SkeletonTrackerCard } from '@/components/Skeleton'
 import { TrackerCard } from '@/components/TrackerCard'
 import {
@@ -49,7 +50,7 @@ export function DashboardPage() {
         <div className="flex-1 min-w-0">
           <div className="text-[13px] font-semibold text-muted">{today}</div>
           <h1 className="text-[24px] lg:text-[30px] font-extrabold tracking-tight text-text leading-tight capitalize truncate">
-            {greeting()}, {firstName} <span className="inline-block origin-bottom-right animate-[pop_0.6s_ease-out]">👋</span>
+            {greeting()}, <span className="text-grad-brand">{firstName}</span> <span className="inline-block origin-bottom-right animate-[pop_0.6s_ease-out]">👋</span>
           </h1>
         </div>
         <Link to="/profile" className="hidden sm:block lg:hidden">
@@ -59,9 +60,10 @@ export function DashboardPage() {
 
       <div className="grid gap-4 lg:gap-5 lg:grid-cols-3 mb-8">
         {/* Hero: today's check-ins */}
-        <div className="lg:col-span-2 relative overflow-hidden rounded-[24px] p-5 sm:p-6 text-white shadow-card-lg bg-[linear-gradient(135deg,var(--color-primary),var(--color-lavender))]">
-          <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10" aria-hidden="true" />
+        <div className="lg:col-span-2 relative overflow-hidden rounded-[24px] p-5 sm:p-6 text-white bg-grad-brand glow-brand">
+          <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/12" aria-hidden="true" />
           <div className="absolute right-24 -bottom-20 w-44 h-44 rounded-full bg-white/10" aria-hidden="true" />
+          <div className="absolute -left-16 -bottom-24 w-56 h-56 rounded-full bg-[#FFB300]/25 blur-2xl" aria-hidden="true" />
           <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
             {isLoading ? (
               <Skeleton className="w-[112px] h-[112px] rounded-full opacity-40" />
@@ -87,6 +89,8 @@ export function DashboardPage() {
 
         <TodayAtAGlance />
       </div>
+
+      <QuoteCard className="mb-8" />
 
       <Section
         title="Your trackers"
@@ -147,8 +151,8 @@ function TodayAtAGlance() {
           const s = pick(key)
           return (
             <Link key={key} to={s.route} className="group flex items-center gap-3">
-              <span className={`w-9 h-9 rounded-xl ${s.bgClass} flex items-center justify-center shrink-0`}>
-                <Icon name={s.icon} size={17} className={s.textClass} />
+              <span className={`w-9 h-9 rounded-xl ${s.gradClass} ${s.glowClass} flex items-center justify-center shrink-0`}>
+                <Icon name={s.icon} size={17} className="text-white" strokeWidth={2.3} />
               </span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
@@ -156,7 +160,10 @@ function TodayAtAGlance() {
                   {isLoading ? <Skeleton className="h-3 w-16" /> : <span className="text-[12px] font-semibold text-muted truncate">{s.valueText}</span>}
                 </div>
                 <div className="mt-1.5 h-1.5 rounded-full bg-track overflow-hidden">
-                  <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${s.percent ?? 0}%`, background: s.color }} />
+                  <div
+                    className="h-full rounded-full transition-[width] duration-700"
+                    style={{ width: `${s.percent ?? 0}%`, background: `linear-gradient(90deg, color-mix(in oklab, ${s.color} 55%, white), ${s.color})` }}
+                  />
                 </div>
               </div>
             </Link>
@@ -258,8 +265,8 @@ function JournalPreview() {
         </div>
       ) : latest.length === 0 ? (
         <div className="flex flex-col items-center text-center py-2">
-          <span className={`w-12 h-12 rounded-2xl ${JOURNAL_THEME.bgClass} flex items-center justify-center mb-3`}>
-            <Icon name="journal" size={22} className={JOURNAL_THEME.textClass} />
+          <span className={`w-12 h-12 rounded-2xl ${JOURNAL_THEME.gradClass} ${JOURNAL_THEME.glowClass} flex items-center justify-center mb-3`}>
+            <Icon name="journal" size={22} className="text-white" />
           </span>
           <div className="text-[14px] font-bold text-text">Keep a symptom journal</div>
           <div className="text-[12.5px] text-muted mt-1 mb-4">Note headaches, allergies or anything unusual to spot patterns.</div>
@@ -282,7 +289,7 @@ function JournalPreview() {
       )}
       <Link
         to="/journal"
-        className="press mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-teal-soft text-teal px-4 py-2.5 text-[13px] font-bold"
+        className="press mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-grad-teal glow-teal text-white px-4 py-2.5 text-[13px] font-bold hover:brightness-110"
       >
         <Icon name={latest.length ? 'journal' : 'plus'} size={15} />
         {latest.length ? 'Open journal' : 'Add first entry'}

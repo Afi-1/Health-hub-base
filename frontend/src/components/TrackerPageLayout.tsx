@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ACCENTS } from '@/lib/accents'
 import { groupByDay } from '@/lib/date'
 import { Card } from './Card'
 import { Section } from './PageHeader'
@@ -65,7 +66,7 @@ export function GroupedHistory<T>({ items, isLoading, dateOf, renderItem, empty 
   )
 }
 
-/** Big number + caption with a tinted icon, used at the top of tracker pages. */
+/** Big number + caption with a vivid gradient icon tile, used at the top of tracker pages. */
 export function TrackerHero({
   icon,
   value,
@@ -79,16 +80,28 @@ export function TrackerHero({
   bgClass: string
   children?: ReactNode
 }) {
+  const accent = ACCENTS[bgClass]
   return (
-    <Card className="p-5 shadow-card-lg">
-      <div className="flex items-center gap-4">
-        <div className={`w-14 h-14 rounded-2xl ${bgClass} flex items-center justify-center shrink-0`}>{icon}</div>
+    <Card className="relative overflow-hidden p-5 shadow-card-lg">
+      {accent ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-12 w-40 h-40 rounded-full opacity-20 blur-2xl"
+          style={{ background: accent.color }}
+        />
+      ) : null}
+      <div className="relative flex items-center gap-4">
+        <div
+          className={`w-14 h-14 rounded-2xl ${accent ? `${accent.grad} ${accent.glow} [&_svg]:text-white` : bgClass} flex items-center justify-center shrink-0`}
+        >
+          {icon}
+        </div>
         <div className="min-w-0">
-          <div className="text-[28px] font-extrabold text-text leading-none">{value}</div>
+          <div className="text-[30px] font-extrabold text-text leading-none tracking-tight">{value}</div>
           <div className="text-[13px] text-muted font-semibold mt-1.5">{caption}</div>
         </div>
       </div>
-      {children}
+      <div className="relative">{children}</div>
     </Card>
   )
 }

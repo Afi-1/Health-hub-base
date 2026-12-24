@@ -5,6 +5,7 @@ import * as mealsApi from '@/api/meals'
 import * as mealLogsApi from '@/api/mealLogs'
 import * as nutritionGoalsApi from '@/api/nutritionGoals'
 import * as profileApi from '@/api/profile'
+import { getQuoteOfTheDay } from '@/api/quotes'
 import { exercise, mood, sleep, symptoms, water, weight } from '@/api/tracking'
 
 export const queryKeys = {
@@ -23,6 +24,7 @@ export const queryKeys = {
   savedFoods: ['saved-foods'] as const,
   profile: ['profile'] as const,
   foodCategories: ['food-categories'] as const,
+  quoteOfTheDay: (day: string) => ['quote', day] as const,
   admin: ['admin'] as const,
   adminStats: ['admin', 'stats'] as const,
   adminUsers: (search: string) => ['admin', 'users', search] as const,
@@ -61,3 +63,14 @@ export const useAdminUsersQuery = (search: string) =>
   useQuery({ queryKey: queryKeys.adminUsers(search), queryFn: () => admin.users(search || undefined), placeholderData: (prev) => prev })
 export const useAdminFoodsQuery = (search: string) =>
   useQuery({ queryKey: queryKeys.adminFoods(search), queryFn: () => admin.foods(search || undefined), placeholderData: (prev) => prev })
+
+/** Health quote of the day; keyed by local date so it rolls over at midnight. */
+export function useQuoteOfTheDayQuery() {
+  const day = new Date().toLocaleDateString('en-CA')
+  return useQuery({
+    queryKey: queryKeys.quoteOfTheDay(day),
+    queryFn: getQuoteOfTheDay,
+    staleTime: 6 * 60 * 60 * 1000,
+    retry: 1,
+  })
+}

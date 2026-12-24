@@ -5,6 +5,7 @@ import { Logo } from '@/components/Logo'
 import { ProgressBar } from '@/components/ProgressBar'
 import { ProgressRing } from '@/components/ProgressRing'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { ACCENTS } from '@/lib/accents'
 import type { IconName } from '@/lib/icons'
 
 const FEATURES: { icon: IconName; title: string; text: string; text_class: string; bg: string }[] = [
@@ -55,7 +56,7 @@ export function LandingPage() {
             </span>
             <h1 className="mt-6 text-[40px] sm:text-[52px] lg:text-[60px] font-extrabold tracking-tight leading-[1.04]">
               Your whole day of{' '}
-              <span className="bg-[linear-gradient(120deg,var(--color-primary),var(--color-lavender),var(--color-rose))] bg-clip-text text-transparent">wellness</span>, in one place.
+              <span className="text-grad-brand">wellness</span>, in one place.
             </h1>
             <p className="mt-5 text-[16.5px] lg:text-[18px] text-muted leading-relaxed max-w-[540px]">
               HealthHub brings water, nutrition, sleep, exercise, weight, mood and symptoms together, so you can see how your habits connect and build routines that last.
@@ -91,8 +92,8 @@ export function LandingPage() {
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.title} className="group bg-card border border-border rounded-[22px] p-6 shadow-card hover:shadow-card-lg hover:-translate-y-1 transition-all">
-              <span className={`w-12 h-12 rounded-2xl ${f.bg} flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                <Icon name={f.icon} size={22} className={f.text_class} />
+              <span className={`w-12 h-12 rounded-2xl ${ACCENTS[f.bg].grad} ${ACCENTS[f.bg].glow} flex items-center justify-center group-hover:scale-110 group-hover:rotate-[-4deg] transition-transform`}>
+                <Icon name={f.icon} size={22} className="text-white" strokeWidth={2.3} />
               </span>
               <h3 className="mt-5 text-[17px] font-bold">{f.title}</h3>
               <p className="mt-1.5 text-[14px] text-muted leading-relaxed">{f.text}</p>
@@ -102,8 +103,8 @@ export function LandingPage() {
 
         <div className="mt-4 rounded-[22px] border border-border bg-card shadow-card p-6 sm:p-8 grid gap-6 md:grid-cols-[1fr_auto] items-center">
           <div className="flex items-start gap-4">
-            <span className="w-12 h-12 rounded-2xl bg-warning-soft flex items-center justify-center shrink-0">
-              <Icon name="bars" size={22} className="text-warning" />
+            <span className="w-12 h-12 rounded-2xl bg-grad-warning glow-warning flex items-center justify-center shrink-0">
+              <Icon name="bars" size={22} className="text-white" />
             </span>
             <div>
               <h3 className="text-[17px] font-bold">Insights that connect the dots</h3>
@@ -125,7 +126,7 @@ export function LandingPage() {
           <div className="mt-12 grid gap-8 md:grid-cols-3">
             {STEPS.map((s) => (
               <div key={s.n} className="text-center md:text-left">
-                <span className="inline-flex w-11 h-11 rounded-2xl items-center justify-center text-white font-extrabold text-[17px] bg-[linear-gradient(135deg,var(--color-primary),var(--color-lavender))] shadow-[0_8px_20px_-8px_var(--color-primary)]">
+                <span className="inline-flex w-11 h-11 rounded-2xl items-center justify-center text-white font-extrabold text-[17px] bg-grad-sunset glow-rose">
                   {s.n}
                 </span>
                 <h3 className="mt-4 text-[17px] font-bold">{s.title}</h3>
@@ -138,7 +139,7 @@ export function LandingPage() {
 
       {/* Install / CTA */}
       <section id="install" className="mx-auto max-w-[1160px] px-5 sm:px-8 py-20 scroll-mt-16">
-        <div className="relative overflow-hidden rounded-[28px] p-8 sm:p-12 text-white bg-[linear-gradient(135deg,var(--color-primary),var(--color-lavender)_65%,var(--color-rose))]">
+        <div className="relative overflow-hidden rounded-[28px] p-8 sm:p-12 text-white bg-grad-brand glow-brand">
           <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-white/10" aria-hidden="true" />
           <div className="absolute right-40 -bottom-24 w-56 h-56 rounded-full bg-white/10" aria-hidden="true" />
           <div className="relative max-w-[560px]">
@@ -175,9 +176,9 @@ function HeroPreview() {
   ]
   return (
     <div className="relative mx-auto w-full max-w-[480px] animate-page [animation-delay:120ms]" aria-label="Preview of the HealthHub dashboard" role="img">
-      <div className="absolute -inset-6 rounded-[40px] bg-[linear-gradient(135deg,var(--color-primary),var(--color-lavender))] opacity-15 blur-2xl" aria-hidden="true" />
+      <div className="absolute -inset-6 rounded-[40px] bg-grad-brand opacity-25 blur-2xl" aria-hidden="true" />
       <div className="relative rounded-[28px] border border-border bg-card shadow-card-lg p-5 sm:p-6">
-        <div className="rounded-[22px] p-5 text-white bg-[linear-gradient(135deg,var(--color-primary),var(--color-lavender))] flex items-center gap-5">
+        <div className="rounded-[22px] p-5 text-white bg-grad-brand flex items-center gap-5">
           <ProgressRing percent={67} size={92} strokeWidth={9} color="#fff" trackColor="rgba(255,255,255,0.25)">
             <span className="text-[24px] font-extrabold leading-none">4</span>
             <span className="text-[10px] font-semibold text-white/80 mt-0.5">of 6 today</span>
@@ -190,8 +191,8 @@ function HeroPreview() {
         <div className="mt-5 flex flex-col gap-4">
           {rows.map((r) => (
             <div key={r.label} className="flex items-center gap-3">
-              <span className={`w-9 h-9 rounded-xl ${r.bg} flex items-center justify-center shrink-0`}>
-                <Icon name={r.icon} size={17} className={r.text} />
+              <span className={`w-9 h-9 rounded-xl ${ACCENTS[r.bg].grad} ${ACCENTS[r.bg].glow} flex items-center justify-center shrink-0`}>
+                <Icon name={r.icon} size={17} className="text-white" strokeWidth={2.3} />
               </span>
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between text-[12.5px]">

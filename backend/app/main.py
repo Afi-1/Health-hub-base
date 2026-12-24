@@ -1,3 +1,6 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -9,6 +12,7 @@ from app.api.v1.meal import meal_router, saved_food_router
 from app.api.v1.meal_log import router as meal_log_router
 from app.api.v1.nutrition_goal import router as nutrition_goal_router
 from app.api.v1.profile import router as profile_router
+from app.api.v1.quotes import router as quotes_router
 from app.api.v1.tracking import (
     exercise_router,
     mood_router,
@@ -18,10 +22,20 @@ from app.api.v1.tracking import (
 )
 from app.api.v1.tracking import router as water_router
 from app.core.config import settings
+from app.services.email_service import describe_email_setup
 
 API_PREFIX = "/api/v1"
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Say up front where emails go, so "I never got the email" is obvious in the log.
+    logging.getLogger("uvicorn.error").info("Email: %s", describe_email_setup())
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="HealthHub API",
     version="0.1.0",
     # Hide the interactive docs in production; they are handy locally at /docs.
@@ -55,6 +69,8 @@ ROUTERS = [
     meal_router,
     meal_log_router,
     nutrition_goal_router,
+    # Content
+    quotes_router,
     # Admin
     admin_router,
 ]

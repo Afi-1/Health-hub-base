@@ -9,12 +9,12 @@ export function Logo({ size = 36, withText = false, className = '' }: LogoProps)
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <span
-        className="inline-flex items-center justify-center shrink-0 shadow-[0_8px_20px_-8px_var(--color-primary)]"
+        className="inline-flex items-center justify-center shrink-0 shadow-[0_10px_22px_-8px_var(--color-lavender)]"
         style={{
           width: size,
           height: size,
           borderRadius: size * 0.32,
-          background: 'linear-gradient(135deg, var(--color-primary), var(--color-lavender))',
+          background: 'var(--grad-brand)',
         }}
       >
         <svg width={size * 0.56} height={size * 0.56} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

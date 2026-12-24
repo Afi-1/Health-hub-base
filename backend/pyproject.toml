@@ -17,3 +17,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "httpx", "pytest-asyncio"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Only the `app` package is the project; `alembic/` is migration scripts.
+[tool.setuptools.packages.find]
+include = ["app*"]

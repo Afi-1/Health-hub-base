@@ -16,10 +16,10 @@ Prerequisites: Docker Desktop (for Postgres), Python 3.11+, Node 20+.
 ```bash
 # one-time setup
 cp backend/.env.example backend/.env          # then set JWT_SECRET_KEY (and USDA_API_KEY)
-cd backend && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]" && cd ..
+cd backend && python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]" && cd ..
 npm install && npm --prefix frontend install
 npm run db:up                                   # start Postgres (docker compose)
-cd backend && .venv/Scripts/alembic upgrade head && cd ..
+cd backend && .venv/Scripts/python -m alembic upgrade head && cd ..
 
 # every day
 npm run dev        # Postgres + API (:8000) + web (:5173)

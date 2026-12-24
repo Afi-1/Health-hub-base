@@ -42,7 +42,7 @@ export function AppShell() {
   }, [location.pathname])
 
   return (
-    <div className="min-h-dvh bg-bg lg:pl-[264px]">
+    <div className="app-bg min-h-dvh bg-bg lg:pl-[264px]">
       <Sidebar />
       <MobileTopBar />
       <OfflineBanner />
@@ -110,7 +110,7 @@ function SidebarLink({ item }: { item: NavItem }) {
       end={item.end}
       className={({ isActive }) =>
         `press group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-semibold ${
-          isActive ? 'bg-primary-soft text-primary' : 'text-muted hover:text-text hover:bg-subtle'
+          isActive ? 'bg-grad-button text-white shadow-[0_10px_22px_-10px_var(--color-lavender)]' : 'text-muted hover:text-text hover:bg-subtle'
         }`
       }
     >
@@ -118,7 +118,7 @@ function SidebarLink({ item }: { item: NavItem }) {
         <>
           <Icon name={item.icon} size={19} strokeWidth={isActive ? 2.4 : 2} />
           <span>{item.label}</span>
-          {isActive ? <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" /> : null}
+          {isActive ? <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white" /> : null}
         </>
       )}
     </NavLink>
@@ -164,8 +164,8 @@ function MobileTabBar() {
           <NavLink key={item.to} to={item.to} className="flex-1 flex flex-col items-center gap-1 py-1.5">
             {({ isActive }) => (
               <>
-                <span className={`w-12 h-8 rounded-full flex items-center justify-center transition-colors ${isActive ? 'bg-primary-soft' : ''}`}>
-                  <Icon name={item.icon} size={20} strokeWidth={isActive ? 2.4 : 2} className={isActive ? 'text-primary' : 'text-muted'} />
+                <span className={`w-12 h-8 rounded-full flex items-center justify-center transition-colors ${isActive ? 'bg-grad-button shadow-[0_8px_18px_-8px_var(--color-lavender)]' : ''}`}>
+                  <Icon name={item.icon} size={20} strokeWidth={isActive ? 2.4 : 2} className={isActive ? 'text-white' : 'text-muted'} />
                 </span>
                 <span className={`text-[10.5px] font-bold ${isActive ? 'text-primary' : 'text-muted'}`}>{item.label}</span>
               </>

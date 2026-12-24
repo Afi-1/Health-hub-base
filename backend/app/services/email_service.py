@@ -12,6 +12,7 @@ blocks or breaks the request that triggered it; failures are logged instead.
 import logging
 import smtplib
 from email.message import EmailMessage
+from email.utils import formataddr, parseaddr
 from html import escape
 
 import httpx
@@ -25,8 +26,42 @@ class EmailError(Exception):
     pass
 
 
-def send_email(to: str, subject: str, html: str, text: str) -> None:
+def smtp_is_configured() -> bool:
+    return bool(settings.smtp_host and settings.smtp_username and settings.smtp_password)
+
+
+def active_email_backend() -> str:
+    """The backend that will actually be used.
+
+    Outside production, EMAIL_BACKEND=smtp/resend with missing credentials falls back to the
+    console (with a warning) instead of silently dropping every email.
+    """
     backend = settings.email_backend
+    if settings.environment == "production":
+        return backend
+    if backend == "smtp" and not smtp_is_configured():
+        return "console"
+    if backend == "resend" and not settings.resend_api_key:
+        return "console"
+    return backend
+
+
+def describe_email_setup() -> str:
+    backend = active_email_backend()
+    if backend == "console":
+        if settings.email_backend != "console":
+            return (
+                f"EMAIL_BACKEND={settings.email_backend} but its credentials are missing in backend/.env - "
+                "emails are printed to this terminal instead of being sent."
+            )
+        return "EMAIL_BACKEND=console - emails are printed to this terminal, not sent. See backend/.env to send real email."
+    if backend == "smtp":
+        return f"Emails are sent through SMTP {settings.smtp_host}:{settings.smtp_port} as {settings.smtp_username}."
+    return "Emails are sent through Resend."
+
+
+def send_email(to: str, subject: str, html: str, text: str) -> None:
+    backend = active_email_backend()
     if backend == "console":
         _send_console(to, subject, text)
     elif backend == "smtp":
@@ -52,11 +87,22 @@ def _send_console(to: str, subject: str, text: str) -> None:
     print(message, flush=True)
 
 
+def _from_header() -> str:
+    """Sender for SMTP. Gmail (and most providers) only deliver mail "from" the account you
+    log in with, so a placeholder/unrelated EMAIL_FROM address is replaced by SMTP_USERNAME,
+    keeping the display name."""
+    name, address = parseaddr(settings.email_from)
+    username = settings.smtp_username
+    if "@" in username and (not address or address.endswith(".local") or ("gmail.com" in settings.smtp_host and address.lower() != username.lower())):
+        address = username
+    return formataddr((name or "HealthHub", address))
+
+
 def _send_smtp(to: str, subject: str, html: str, text: str) -> None:
     if not settings.smtp_host:
         raise EmailError("SMTP_HOST is not configured")
     msg = EmailMessage()
-    msg["From"] = settings.email_from
+    msg["From"] = _from_header()
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(text)
@@ -70,7 +116,16 @@ def _send_smtp(to: str, subject: str, html: str, text: str) -> None:
         if settings.smtp_use_tls and settings.smtp_port != 465:
             server.starttls()
         if settings.smtp_username:
-            server.login(settings.smtp_username, settings.smtp_password)
+            # Google shows app passwords as "abcd efgh ijkl mnop"; the spaces are not part of it.
+            password = settings.smtp_password.replace(" ", "")
+            try:
+                server.login(settings.smtp_username, password)
+            except smtplib.SMTPAuthenticationError as exc:
+                raise EmailError(
+                    "SMTP login failed. For Gmail, SMTP_PASSWORD must be a 16-character App Password "
+                    "(https://myaccount.google.com/apppasswords), not your normal password, and "
+                    "SMTP_USERNAME must be the full Gmail address."
+                ) from exc
         server.send_message(msg)
 
 

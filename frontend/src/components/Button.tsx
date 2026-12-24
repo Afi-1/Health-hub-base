@@ -10,10 +10,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-strong shadow-[0_6px_16px_-6px_var(--color-primary)]',
+  primary: 'bg-grad-button text-white hover:brightness-110 shadow-[0_10px_24px_-10px_var(--color-lavender)]',
   secondary: 'bg-card text-text border border-border hover:border-border-strong',
   ghost: 'bg-transparent text-muted hover:text-text hover:bg-subtle',
-  danger: 'bg-rose text-white hover:opacity-90',
+  danger: 'bg-grad-rose text-white hover:brightness-110 shadow-[0_10px_24px_-10px_var(--color-rose)]',
   soft: 'bg-primary-soft text-primary hover:opacity-90',
 }
 
