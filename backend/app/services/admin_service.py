@@ -1,5 +1,6 @@
 import uuid
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import NotFoundError
@@ -84,3 +85,26 @@ def update_food(db: Session, food_id: uuid.UUID, updates: dict) -> Food:
     db.commit()
     db.refresh(food)
     return food
+
+
+def list_all_foods(db: Session, search: str | None = None, limit: int = 50, offset: int = 0):
+    """Like the public catalog listing, but includes deactivated foods."""
+    query = db.query(Food)
+    if search:
+        query = query.filter(Food.name.ilike(f"%{search}%"))
+    return query.order_by(Food.name).offset(offset).limit(limit).all()
+
+
+def get_stats(db: Session) -> dict:
+    def count(model, *filters):
+        return db.query(func.count()).select_from(model).filter(*filters).scalar() or 0
+
+    return {
+        "total_users": count(User),
+        "active_users": count(User, User.is_active.is_(True)),
+        "verified_users": count(User, User.is_verified.is_(True)),
+        "admins": count(User, User.role == "admin"),
+        "total_foods": count(Food),
+        "active_foods": count(Food, Food.is_active.is_(True)),
+        "food_categories": count(FoodCategory),
+    }

@@ -1,0 +1,38 @@
+# Render Blueprint: deploys the API from backend/Dockerfile.
+# Database: use Neon/Supabase (free, persistent) and paste its URL into DATABASE_URL,
+# or uncomment the Render Postgres block below.
+services:
+  - type: web
+    name: healthhub-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false            # set in the dashboard (Neon/Supabase connection string)
+      - key: JWT_SECRET_KEY
+        generateValue: true    # Render generates a strong random secret
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax             # frontend proxies /api, so the cookie is first-party
+      - key: CORS_ORIGINS
+        sync: false            # e.g. https://healthhub.vercel.app
+      - key: FRONTEND_URL
+        sync: false            # e.g. https://healthhub.vercel.app
+      - key: EMAIL_BACKEND
+        value: resend
+      - key: EMAIL_FROM
+        sync: false            # e.g. HealthHub <hello@yourdomain.com>
+      - key: RESEND_API_KEY
+        sync: false
+      - key: USDA_API_KEY
+        sync: false
+
+# databases:
+#   - name: healthhub-db
+#     plan: free

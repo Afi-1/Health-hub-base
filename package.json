@@ -7,7 +7,13 @@
     "dev": "concurrently -n db,backend,frontend -c magenta,blue,green \"npm:dev:db\" \"npm:dev:backend\" \"npm:dev:frontend\"",
     "dev:db": "docker logs -f healthhub-db",
     "dev:backend": "cd backend && .venv\\Scripts\\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000",
-    "dev:frontend": "npm --prefix frontend run dev"
+    "dev:frontend": "npm --prefix frontend run dev",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose stop db",
+    "stack": "docker compose --profile full up --build",
+    "test:backend": "cd backend && .venv\\Scripts\\python.exe -m pytest -q",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint && npm --prefix frontend run typecheck"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

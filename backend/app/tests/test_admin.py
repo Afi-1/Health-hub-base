@@ -191,3 +191,27 @@ def test_admin_edit_nonexistent_food_returns_404():
         f"/api/v1/admin/foods/{uuid.uuid4()}", json={"name": "Ghost"}, headers=admin_headers
     )
     assert r.status_code == 404
+
+
+def test_admin_stats_and_food_list_include_inactive():
+    headers, _, _ = _make_admin(f"stats-admin-{uuid.uuid4()}@example.com")
+    food_id = _seed_food(f"Hidden Food {uuid.uuid4()}")
+    r = client.patch(f"/api/v1/admin/foods/{food_id}", json={"is_active": False}, headers=headers)
+    assert r.status_code == 200
+
+    r = client.get("/api/v1/admin/foods", params={"search": "Hidden Food"}, headers=headers)
+    assert r.status_code == 200
+    match = [f for f in r.json() if f["id"] == str(food_id)]
+    assert match and match[0]["is_active"] is False
+
+    stats = client.get("/api/v1/admin/stats", headers=headers)
+    assert stats.status_code == 200
+    body = stats.json()
+    assert body["total_users"] >= 1 and body["admins"] >= 1
+    assert body["total_foods"] > body["active_foods"] - 1
+
+
+def test_admin_stats_forbidden_for_regular_user():
+    headers, _ = _auth_headers(f"plain-{uuid.uuid4()}@example.com")
+    assert client.get("/api/v1/admin/stats", headers=headers).status_code == 403
+    assert client.get("/api/v1/admin/foods", headers=headers).status_code == 403

@@ -211,3 +211,39 @@ def test_non_admin_cannot_create_admin_curated_food():
 def test_admin_endpoint_requires_auth():
     r = client.post("/api/v1/foods/admin", json=_admin_food_payload())
     assert r.status_code == 401
+
+
+def test_usda_parser_prefers_kcal_energy_and_import_adds_100g_serving():
+    from app.integrations.usda_provider import USDAProvider
+
+    data = {
+        "description": "Plantain, raw",
+        "foodNutrients": [
+            {"nutrient": {"name": "Energy", "unitName": "kcal"}, "amount": 122},
+            {"nutrient": {"name": "Energy", "unitName": "kJ"}, "amount": 511},
+            {"nutrient": {"name": "Protein", "unitName": "g"}, "amount": 1.3},
+        ],
+        "foodPortions": [],
+    }
+    details = USDAProvider(api_key="x")._parse_details("999", data)
+    assert details.calories_kcal == 122
+    assert details.serving_sizes == []
+
+    class _Provider:
+        source_name = "usda-test"
+
+        def search(self, query, limit=25):
+            return []
+
+        def get_details(self, external_id):
+            return details
+
+    from app.db.session import SessionLocal
+    from app.services.nutrition_import_service import import_external_food
+
+    db = SessionLocal()
+    try:
+        food = import_external_food(db, _Provider(), f"plantain-{uuid.uuid4()}")
+        assert [(s.label, s.grams) for s in food.serving_sizes] == [("100 g", 100)]
+    finally:
+        db.close()

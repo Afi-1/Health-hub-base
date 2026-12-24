@@ -81,6 +81,7 @@ class ExerciseLog(Base):
     __tablename__ = "exercise_logs"
     __table_args__ = (
         CheckConstraint("duration_minutes > 0", name="ck_exercise_duration_positive"),
+        Index("ix_exercise_logs_user_id_logged_at", "user_id", "logged_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -99,7 +100,10 @@ class ExerciseLog(Base):
 
 class WeightLog(Base):
     __tablename__ = "weight_logs"
-    __table_args__ = (CheckConstraint("weight_kg > 0", name="ck_weight_positive"),)
+    __table_args__ = (
+        CheckConstraint("weight_kg > 0", name="ck_weight_positive"),
+        Index("ix_weight_logs_user_id_logged_at", "user_id", "logged_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -115,6 +119,7 @@ class MoodCheckin(Base):
     __tablename__ = "mood_checkins"
     __table_args__ = (
         CheckConstraint("mood_rating BETWEEN 1 AND 5", name="ck_mood_rating_range"),
+        Index("ix_mood_checkins_user_id_logged_at", "user_id", "logged_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

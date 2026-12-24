@@ -1,13 +1,13 @@
 import uuid
 
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, Field
 
 from datetime import date
 from typing import Literal
 
 
 class ProfileUpdate(BaseModel):
-    full_name: str | None = None
+    full_name: str | None = Field(default=None, max_length=120)
     date_of_birth: date | None = None
     height_cm: int | None = None
     activity_level: Literal["sedentary", "light", "moderate", "active", "very_active"] | None = None
@@ -39,4 +39,11 @@ class UserRead(BaseModel):
 
 class UserRegister(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8, max_length=128)
+
+
+class AvatarUpload(BaseModel):
+    # A small, client-side-resized image encoded as a data URL
+    # (e.g. "data:image/jpeg;base64,..."). Kept in the profile row so the app needs no
+    # separate file storage; ~400 KB is far more than a 256x256 JPEG needs.
+    data_url: str = Field(max_length=400_000)

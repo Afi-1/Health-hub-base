@@ -9,15 +9,15 @@ interface ProgressRingProps {
   children?: ReactNode
 }
 
-export function ProgressRing({ percent, size, strokeWidth, color, trackColor = '#EEF1F7', children }: ProgressRingProps) {
+export function ProgressRing({ percent, size, strokeWidth, color, trackColor = 'var(--color-track)', children }: ProgressRingProps) {
   const clamped = Math.max(0, Math.min(100, percent))
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
   const dash = `${(clamped / 100) * circumference} ${circumference}`
 
   return (
-    <div className="relative ring-transition" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <div className="relative ring-transition shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={trackColor} strokeWidth={strokeWidth} />
         <circle
           cx={size / 2}
@@ -31,7 +31,7 @@ export function ProgressRing({ percent, size, strokeWidth, color, trackColor = '
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
-      {children ? <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div> : null}
+      {children ? <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div> : null}
     </div>
   )
 }

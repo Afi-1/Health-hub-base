@@ -42,6 +42,10 @@ def import_external_food(db: Session, provider: NutritionProvider, external_id: 
         db.add(FoodMicronutrient(food_id=food.id, name=micro.name, amount=micro.amount, unit=micro.unit))
     for serving in details.serving_sizes:
         db.add(ServingSize(food_id=food.id, label=serving.label, grams=serving.grams))
+    # Nutrition facts are per 100 g, and logging requires a serving size, so always offer
+    # a plain "100 g" option (many USDA records ship without portion data).
+    if not any(abs(s.grams - 100) < 0.01 for s in details.serving_sizes):
+        db.add(ServingSize(food_id=food.id, label="100 g", grams=100))
 
     db.commit()
     db.refresh(food)

@@ -53,6 +53,15 @@ export interface MoodCheckin {
   created_at: string
 }
 
+export interface SymptomEntry {
+  id: string
+  title: string
+  description: string | null
+  severity: number | null
+  logged_at: string
+  created_at: string
+}
+
 // ---- Food catalog ----
 
 export interface FoodCategory {
@@ -177,4 +186,39 @@ export interface NutritionProgress {
   remaining_protein_g: number | null
   remaining_carbs_g: number | null
   remaining_fat_g: number | null
+}
+
+export interface ExternalFoodSearchResult {
+  external_id: string
+  name: string
+}
+
+// ---- Admin ----
+
+export interface AdminUser {
+  id: string
+  email: string
+  role: 'user' | 'admin'
+  is_active: boolean
+  is_verified: boolean
+  created_at: string
+}
+
+export interface AdminFoodListItem {
+  id: string
+  name: string
+  category: FoodCategory | null
+  is_active: boolean
+  external_source_name: string | null
+  created_at: string
+}
+
+export interface AdminStats {
+  total_users: number
+  active_users: number
+  verified_users: number
+  admins: number
+  total_foods: number
+  active_foods: number
+  food_categories: number
 }

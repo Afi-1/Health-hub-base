@@ -1,222 +1,183 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { getFood, listFoods } from '@/api/foodCatalog'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { meals } from '@/api/meals'
 import { mealLogs } from '@/api/mealLogs'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
-import { DetailHeader } from '@/components/DetailHeader'
+import { ConfirmDialog } from '@/components/Dialog'
 import { EmptyState } from '@/components/EmptyState'
+import { FoodPicker, type PickedFood } from '@/components/FoodPicker'
+import { prettyFoodName } from '@/lib/food'
 import { Icon } from '@/components/Icon'
-import { Spinner } from '@/components/LoadingScreen'
+import { PageHeader, Section } from '@/components/PageHeader'
+import { Skeleton, SkeletonRows } from '@/components/Skeleton'
 import { queryKeys, useMealQuery } from '@/hooks/queries'
-import { errorMessage } from '@/lib/errors'
 
 export function MealDetailPage() {
-  const { id } = useParams<{ id: string }>()
+  const { id = '' } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { data: meal, isLoading } = useMealQuery(id!)
+  const { data: meal, isLoading, isError } = useMealQuery(id)
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
-  const [search, setSearch] = useState('')
-  const [showSearch, setShowSearch] = useState(false)
-  const [expandedFoodId, setExpandedFoodId] = useState<string | null>(null)
-  const [selectedServingId, setSelectedServingId] = useState('')
-  const [quantity, setQuantity] = useState('1')
-  const [error, setError] = useState<string | null>(null)
-
-  const searchQuery = useQuery({
-    queryKey: ['foods', 'search', search],
-    queryFn: () => listFoods(search || undefined),
-    enabled: showSearch,
-  })
-
-  const expandedFoodQuery = useQuery({
-    queryKey: ['food', expandedFoodId],
-    queryFn: () => getFood(expandedFoodId!),
-    enabled: !!expandedFoodId,
-  })
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.meal(id) })
+    queryClient.invalidateQueries({ queryKey: queryKeys.meals })
+  }
 
   const addItemMutation = useMutation({
-    mutationFn: () => meals.addItem(id!, expandedFoodQuery.data!.id, selectedServingId, Number(quantity) || 1),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.meal(id!) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.meals })
-      setExpandedFoodId(null)
-      setShowSearch(false)
-      setSearch('')
-    },
-    onError: (err) => setError(errorMessage(err)),
+    mutationFn: (p: PickedFood) => meals.addItem(id, p.food.id, p.serving.id, p.quantity),
+    onSuccess: refresh,
+    meta: { successMessage: 'Added to meal' },
   })
 
   const removeItemMutation = useMutation({
-    mutationFn: (itemId: string) => meals.removeItem(id!, itemId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.meal(id!) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.meals })
-    },
+    mutationFn: (itemId: string) => meals.removeItem(id, itemId),
+    onSuccess: refresh,
+    meta: { successMessage: 'Item removed' },
   })
 
   const deleteMealMutation = useMutation({
-    mutationFn: () => meals.remove(id!),
+    mutationFn: () => meals.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.meals })
       navigate('/nutrition/meals')
     },
+    meta: { successMessage: 'Meal deleted' },
   })
 
   const logMealMutation = useMutation({
-    mutationFn: () => mealLogs.createFromMeal(id!, new Date().toISOString()),
+    mutationFn: () => mealLogs.createFromMeal(id, new Date().toISOString()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.mealLogs })
-      queryClient.invalidateQueries({ queryKey: ['nutrition-progress'] })
-      navigate('/track')
+      queryClient.invalidateQueries({ queryKey: queryKeys.nutritionProgressAll })
+      navigate('/nutrition')
     },
+    meta: { successMessage: 'Meal logged for today 🍽️' },
   })
 
-  if (isLoading) {
+  if (isError) {
     return (
-      <div className="pb-8">
-        <DetailHeader title="Meal" backTo="/nutrition/meals" />
-        <div className="py-12 flex justify-center">
-          <div className="w-6 h-6 rounded-full border-2 border-[#EEF1F7] border-t-balance animate-spin" />
-        </div>
+      <div>
+        <PageHeader title="Meal not found" back="/nutrition/meals" />
+        <Card>
+          <EmptyState
+            icon="bookmark"
+            tone="muted"
+            title="This meal doesn't exist"
+            subtitle="It may have been deleted."
+            action={
+              <Link to="/nutrition/meals">
+                <Button size="sm">Back to saved meals</Button>
+              </Link>
+            }
+          />
+        </Card>
       </div>
     )
   }
 
-  if (!meal) return null
+  const t = meal?.total_nutrition
 
   return (
-    <div className="pb-8">
-      <DetailHeader title={meal.name} backTo="/nutrition/meals" />
-
-      <div className="px-5 pt-4">
-        <Card className="p-4 flex items-center justify-between mb-5">
-          <div>
-            <div className="text-[22px] font-extrabold text-text leading-none">{Math.round(meal.total_nutrition.calories_kcal)}</div>
-            <div className="text-[12px] text-muted font-semibold mt-1">total kcal · {meal.items.length} items</div>
-          </div>
-          <Button onClick={() => logMealMutation.mutate()} disabled={logMealMutation.isPending || meal.items.length === 0}>
-            {logMealMutation.isPending ? <Spinner /> : 'Log This Meal'}
+    <div>
+      <PageHeader
+        title={meal?.name ?? 'Meal'}
+        subtitle="Saved meal template"
+        back="/nutrition/meals"
+        actions={
+          <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)} aria-label="Delete meal">
+            <Icon name="trash" size={16} />
+            <span className="hidden sm:inline">Delete</span>
           </Button>
-        </Card>
+        }
+      />
 
-        <div className="text-[12.5px] font-bold text-text mb-2.5">Items</div>
-        <Card className="overflow-hidden mb-5">
-          {meal.items.length === 0 ? (
-            <EmptyState icon="fork" title="No items yet" subtitle="Add foods to build this meal" />
-          ) : (
-            meal.items.map((item) => (
-              <div key={item.id} className="flex items-center gap-3 px-4 py-3.5 border-b border-border last:border-b-0">
-                <div className="flex-1 min-w-0">
-                  <div className="text-[13.5px] font-semibold text-text">{item.food.name}</div>
-                  <div className="text-[12px] text-muted font-medium mt-0.5">
-                    {item.quantity} × {item.serving_size.label} · {Math.round(item.nutrition.calories_kcal)} kcal
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeItemMutation.mutate(item.id)}
-                  className="press w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-rose shrink-0"
-                  aria-label="Remove item"
-                >
-                  <Icon name="trash" size={15} />
-                </button>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-8">
+          <Card className="p-5 shadow-card-lg">
+            {isLoading || !t ? (
+              <div className="flex flex-col gap-3">
+                <Skeleton className="h-8 w-32" />
+                <Skeleton className="h-12 w-full" />
               </div>
-            ))
-          )}
-        </Card>
-
-        {showSearch ? (
-          <>
-            <div className="flex items-center gap-2.5 bg-card rounded-2xl px-4 py-3.5 shadow-card mb-3">
-              <Icon name="search" size={18} className="text-muted" />
-              <input
-                autoFocus
-                placeholder="Search foods…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 text-[14.5px] text-text placeholder:text-muted focus:outline-none"
-              />
-              <button type="button" onClick={() => setShowSearch(false)} className="press text-muted">
-                <Icon name="x" size={17} />
-              </button>
-            </div>
-
-            {error ? <div className="text-[13px] font-medium text-rose mb-3">{error}</div> : null}
-
-            <div className="flex flex-col gap-2.5">
-              {(searchQuery.data ?? []).map((food) => (
-                <div key={food.id}>
-                  <Card onClick={() => { setExpandedFoodId(expandedFoodId === food.id ? null : food.id); setSelectedServingId(''); setQuantity('1') }} className="p-4 flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[14px] font-bold text-text">{food.name}</div>
-                    </div>
-                    <Icon name={expandedFoodId === food.id ? 'x' : 'plus'} size={16} className="text-primary shrink-0" />
-                  </Card>
-                  {expandedFoodId === food.id ? (
-                    <Card className="p-4 mt-1.5 bg-bg border border-border">
-                      {expandedFoodQuery.isLoading ? (
-                        <div className="py-3 flex justify-center">
-                          <Spinner className="border-t-primary border-primary/30" />
-                        </div>
-                      ) : !expandedFoodQuery.data?.serving_sizes.length ? (
-                        <div className="text-[12.5px] text-muted">No serving sizes available for this food yet.</div>
-                      ) : (
-                        <div className="flex flex-col gap-3">
-                          <select
-                            value={selectedServingId}
-                            onChange={(e) => setSelectedServingId(e.target.value)}
-                            className="bg-card border border-border rounded-xl px-3 py-2.5 text-[13.5px] text-text focus:outline-none"
-                          >
-                            <option value="">Select a serving…</option>
-                            {expandedFoodQuery.data.serving_sizes.map((s) => (
-                              <option key={s.id} value={s.id}>
-                                {s.label} ({s.grams}g)
-                              </option>
-                            ))}
-                          </select>
-                          <input
-                            type="number"
-                            min={0.1}
-                            step="0.1"
-                            value={quantity}
-                            onChange={(e) => setQuantity(e.target.value)}
-                            className="bg-card border border-border rounded-xl px-3 py-2.5 text-[13.5px] text-text focus:outline-none"
-                          />
-                          <Button onClick={() => addItemMutation.mutate()} disabled={!selectedServingId || addItemMutation.isPending} fullWidth>
-                            {addItemMutation.isPending ? <Spinner /> : 'Add to Meal'}
-                          </Button>
-                        </div>
-                      )}
-                    </Card>
-                  ) : null}
+            ) : (
+              <>
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <div className="text-[32px] font-extrabold text-text leading-none">{Math.round(t.calories_kcal)}</div>
+                    <div className="text-[12.5px] text-muted font-semibold mt-1.5">kcal · {meal!.items.length} items</div>
+                  </div>
+                  <Button onClick={() => logMealMutation.mutate()} loading={logMealMutation.isPending} disabled={meal!.items.length === 0}>
+                    <Icon name="check" size={16} /> Log this meal
+                  </Button>
                 </div>
-              ))}
-            </div>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setShowSearch(true)}
-            className="press w-full flex items-center justify-center gap-2 bg-card border border-dashed border-border rounded-2xl py-3.5 mb-5"
-          >
-            <Icon name="plus" size={16} className="text-primary" />
-            <span className="text-[13.5px] font-bold text-primary">Add Food</span>
-          </button>
-        )}
+                <div className="grid grid-cols-3 gap-2 mt-5 text-center">
+                  <MacroPill label="Protein" value={t.protein_g} tone="text-success" />
+                  <MacroPill label="Carbs" value={t.carbs_g} tone="text-warning" />
+                  <MacroPill label="Fat" value={t.fat_g} tone="text-lavender" />
+                </div>
+              </>
+            )}
+          </Card>
 
-        <button
-          type="button"
-          onClick={() => deleteMealMutation.mutate()}
-          disabled={deleteMealMutation.isPending}
-          className="press w-full text-center text-[13.5px] font-bold text-muted py-3"
-        >
-          Delete Meal
-        </button>
+          <Section title="Items">
+            <Card className="overflow-hidden">
+              {isLoading ? (
+                <SkeletonRows count={3} />
+              ) : meal!.items.length === 0 ? (
+                <EmptyState icon="fork" tone="balance" title="No items yet" subtitle="Search for foods to build this meal." compact />
+              ) : (
+                meal!.items.map((item) => (
+                  <div key={item.id} className="group flex items-center gap-3 px-4 py-3.5 border-b border-border last:border-b-0 hover:bg-subtle/60">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13.5px] font-semibold text-text truncate">{prettyFoodName(item.food.name)}</div>
+                      <div className="text-[12px] text-muted font-medium mt-0.5">
+                        {item.quantity} × {item.serving_size.label}
+                      </div>
+                    </div>
+                    <span className="text-[13px] font-bold text-text">{Math.round(item.nutrition.calories_kcal)} kcal</span>
+                    <button
+                      type="button"
+                      onClick={() => removeItemMutation.mutate(item.id)}
+                      disabled={removeItemMutation.isPending && removeItemMutation.variables === item.id}
+                      className="press w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-rose hover:bg-rose-soft shrink-0 lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer"
+                      aria-label="Remove item"
+                    >
+                      <Icon name="trash" size={15} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </Card>
+          </Section>
+        </div>
+
+        <Section title="Add foods">
+          <FoodPicker onPick={(p) => addItemMutation.mutate(p)} actionLabel="Add to meal" isAdding={addItemMutation.isPending} />
+        </Section>
       </div>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this saved meal?"
+        description="Meals you've already logged stay in your history."
+        confirmLabel="Delete meal"
+        danger
+        loading={deleteMealMutation.isPending}
+        onConfirm={() => deleteMealMutation.mutate()}
+        onClose={() => setConfirmDelete(false)}
+      />
+    </div>
+  )
+}
+
+function MacroPill({ label, value, tone }: { label: string; value: number; tone: string }) {
+  return (
+    <div className="rounded-xl bg-subtle py-2.5">
+      <div className={`text-[16px] font-extrabold ${tone}`}>{Math.round(value)}g</div>
+      <div className="text-[11px] font-semibold text-muted">{label}</div>
     </div>
   )
 }

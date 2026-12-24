@@ -1,7 +1,9 @@
 import { getAccessToken, setAccessToken } from './tokenStore'
 import type { TokenResponse } from './types'
 
-const API_BASE = '/api/v1'
+// Same-origin by default (Vite proxy in dev, a host rewrite in prod). Set VITE_API_URL
+// (e.g. https://healthhub-api.onrender.com) only when the API is served from another origin.
+const API_BASE = `${(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}/api/v1`
 
 export class ApiError extends Error {
   status: number
@@ -43,7 +45,7 @@ async function refreshAccessToken(): Promise<string | null> {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   body?: unknown
   skipAuthRetry?: boolean
 }
@@ -91,7 +93,8 @@ export const api = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, body?: unknown) => request<T>(path, { method: 'POST', body }),
   patch: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PATCH', body }),
-  del: (path: string) => request<void>(path, { method: 'DELETE' }),
+  put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
+  del: <T = void>(path: string) => request<T>(path, { method: 'DELETE' }),
 }
 
 export { refreshAccessToken }

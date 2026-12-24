@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { ExerciseLog, MoodCheckin, SleepLog, WaterIntakeLog, WeightLog } from './types'
+import type { ExerciseLog, MoodCheckin, SleepLog, SymptomEntry, WaterIntakeLog, WeightLog } from './types'
 
 // ---- Water ----
 export const water = {
@@ -39,4 +39,19 @@ export const mood = {
   create: (mood_rating: number, notes: string | null, logged_at: string) =>
     api.post<MoodCheckin>('/tracking/mood', { mood_rating, notes, logged_at }),
   remove: (id: string) => api.del(`/tracking/mood/${id}`),
+}
+
+// ---- Symptom journal ----
+export interface SymptomInput {
+  title: string
+  description: string | null
+  severity: number | null
+  logged_at: string
+}
+
+export const symptoms = {
+  list: () => api.get<SymptomEntry[]>('/tracking/symptoms'),
+  create: (input: SymptomInput) => api.post<SymptomEntry>('/tracking/symptoms', input),
+  update: (id: string, input: Partial<SymptomInput>) => api.patch<SymptomEntry>(`/tracking/symptoms/${id}`, input),
+  remove: (id: string) => api.del(`/tracking/symptoms/${id}`),
 }

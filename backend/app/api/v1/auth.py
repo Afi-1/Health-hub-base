@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.dependencies import get_current_user
 from app.db.session import get_db
 from app.models.user import User
@@ -14,9 +16,7 @@ from app.services.auth_service import (
     register_user,
     revoke_refresh_token,
 )
-
-from pydantic import BaseModel
-
+from app.services.email_service import send_password_reset_email, send_verification_email
 from app.services.verification_service import (
     create_email_verification_token,
     create_password_reset_token,
@@ -29,12 +29,39 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 REFRESH_COOKIE_NAME = "refresh_token"
 
 
+def _set_refresh_cookie(response: Response, raw_refresh: str) -> None:
+    response.set_cookie(
+        REFRESH_COOKIE_NAME,
+        raw_refresh,
+        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+        domain=settings.cookie_domain,
+        path="/",
+    )
+
+
+def _clear_refresh_cookie(response: Response) -> None:
+    response.delete_cookie(
+        REFRESH_COOKIE_NAME,
+        path="/",
+        domain=settings.cookie_domain,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+        httponly=True,
+    )
+
+
 @router.post("/register", response_model=UserRead, status_code=201)
-def register(payload: UserRegister, db: Session = Depends(get_db)):
+def register(payload: UserRegister, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     try:
-        return register_user(db, payload.email, payload.password)
+        user = register_user(db, payload.email, payload.password)
     except AuthError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    raw_token = create_email_verification_token(db, user)
+    background_tasks.add_task(send_verification_email, user.email, raw_token)
+    return user
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -45,9 +72,7 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
         raise HTTPException(status_code=401, detail=str(e))
 
     access_token, raw_refresh = issue_tokens(db, user)
-    response.set_cookie(
-        REFRESH_COOKIE_NAME, raw_refresh, httponly=True, samesite="lax", secure=False
-    )
+    _set_refresh_cookie(response, raw_refresh)
     return TokenResponse(access_token=access_token)
 
 
@@ -73,7 +98,7 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     raw_refresh = request.cookies.get(REFRESH_COOKIE_NAME)
     if raw_refresh:
         revoke_refresh_token(db, raw_refresh)
-    response.delete_cookie(REFRESH_COOKIE_NAME)
+    _clear_refresh_cookie(response)
 
 
 class TokenActionRequest(BaseModel):
@@ -82,18 +107,21 @@ class TokenActionRequest(BaseModel):
 
 class PasswordResetRequest(BaseModel):
     token: str
-    new_password: str
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class EmailRequest(BaseModel):
-    email: str
+    email: EmailStr
 
 
 @router.post("/request-verification", status_code=202)
-def request_verification(payload: EmailRequest, db: Session = Depends(get_db)):
+def request_verification(
+    payload: EmailRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)
+):
     user = db.query(User).filter(User.email == payload.email).first()
     if user and not user.is_verified:
-        create_email_verification_token(db, user)
+        raw_token = create_email_verification_token(db, user)
+        background_tasks.add_task(send_verification_email, user.email, raw_token)
     return {"detail": "If that email exists, a verification link has been sent."}
 
 
@@ -105,10 +133,13 @@ def verify_email_route(payload: TokenActionRequest, db: Session = Depends(get_db
 
 
 @router.post("/request-password-reset", status_code=202)
-def request_password_reset(payload: EmailRequest, db: Session = Depends(get_db)):
+def request_password_reset(
+    payload: EmailRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)
+):
     user = db.query(User).filter(User.email == payload.email).first()
-    if user:
-        create_password_reset_token(db, user)
+    if user and user.is_active:
+        raw_token = create_password_reset_token(db, user)
+        background_tasks.add_task(send_password_reset_email, user.email, raw_token)
     return {"detail": "If that email exists, a reset link has been sent."}
 
 
@@ -116,4 +147,4 @@ def request_password_reset(payload: EmailRequest, db: Session = Depends(get_db))
 def reset_password_route(payload: PasswordResetRequest, db: Session = Depends(get_db)):
     if not reset_password(db, payload.token, payload.new_password):
         raise HTTPException(status_code=400, detail="Invalid or expired token")
-    return {"detail": "Password reset successful"}   
+    return {"detail": "Password reset successful"}

@@ -7,11 +7,43 @@ from app.core.dependencies import require_admin
 from app.core.exceptions import NotFoundError
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.admin import AdminFoodCategoryCreate, AdminFoodUpdate, AdminUserRead, AdminUserUpdate
+from app.schemas.admin import (
+    AdminFoodCategoryCreate,
+    AdminFoodListItem,
+    AdminFoodUpdate,
+    AdminStats,
+    AdminUserRead,
+    AdminUserUpdate,
+)
 from app.schemas.food_catalog import FoodCategoryRead, FoodDetailRead
-from app.services.admin_service import AdminActionError, create_food_category, get_user, list_users, update_food, update_user
+from app.services.admin_service import (
+    AdminActionError,
+    create_food_category,
+    get_stats,
+    get_user,
+    list_all_foods,
+    list_users,
+    update_food,
+    update_user,
+)
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+@router.get("/stats", response_model=AdminStats)
+def admin_stats(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    return get_stats(db)
+
+
+@router.get("/foods", response_model=list[AdminFoodListItem])
+def admin_list_foods(
+    search: str | None = Query(default=None),
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return list_all_foods(db, search, limit, offset)
 
 
 @router.get("/users", response_model=list[AdminUserRead])

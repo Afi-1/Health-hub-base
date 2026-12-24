@@ -1,100 +1,135 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { meals } from '@/api/meals'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
-import { DetailHeader } from '@/components/DetailHeader'
+import { Dialog } from '@/components/Dialog'
 import { EmptyState } from '@/components/EmptyState'
+import { prettyFoodName } from '@/lib/food'
+import { FormError, FormField } from '@/components/FormField'
 import { Icon } from '@/components/Icon'
-import { Spinner } from '@/components/LoadingScreen'
+import { PageHeader } from '@/components/PageHeader'
+import { SkeletonTrackerCard } from '@/components/Skeleton'
 import { queryKeys, useMealsQuery } from '@/hooks/queries'
 import { errorMessage } from '@/lib/errors'
 
+const NAME_IDEAS = ['Breakfast bowl', 'Post-workout shake', 'Office lunch', 'Sunday jollof']
+
 export function SavedMealsPage() {
   const { data, isLoading } = useMealsQuery()
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
-
   const [creating, setCreating] = useState(false)
-  const [name, setName] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const createMutation = useMutation({
-    mutationFn: () => meals.create(name),
-    onSuccess: (meal) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.meals })
-      navigate(`/nutrition/meals/${meal.id}`)
-    },
-    onError: (err) => setError(errorMessage(err)),
-  })
 
   return (
-    <div className="pb-8">
-      <DetailHeader title="Saved Meals" backTo="/nutrition/goal" />
+    <div>
+      <PageHeader
+        title="Saved meals"
+        subtitle="Reusable meal templates you can log in one tap"
+        back="/nutrition"
+        actions={
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <Icon name="plus" size={16} />
+            <span className="hidden sm:inline">New meal</span>
+          </Button>
+        }
+      />
 
-      <div className="px-5 pt-4">
-        {creating ? (
-          <Card className="p-4 mb-4">
-            <div className="flex flex-col gap-3">
-              {error ? <div className="text-[13px] font-medium text-rose">{error}</div> : null}
-              <input
-                autoFocus
-                placeholder="Meal name, e.g. Breakfast Bowl"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="bg-bg rounded-xl px-3.5 py-2.5 text-[13.5px] text-text placeholder:text-muted focus:outline-none"
-              />
-              <div className="flex gap-2.5">
-                <Button variant="secondary" fullWidth onClick={() => setCreating(false)}>
-                  Cancel
-                </Button>
-                <Button fullWidth disabled={!name || createMutation.isPending} onClick={() => createMutation.mutate()}>
-                  {createMutation.isPending ? <Spinner /> : 'Create'}
-                </Button>
-              </div>
-            </div>
-          </Card>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setError(null)
-              setName('')
-              setCreating(true)
-            }}
-            className="press w-full flex items-center justify-center gap-2 bg-card border border-dashed border-border rounded-2xl py-3.5 mb-4"
-          >
-            <Icon name="plus" size={16} className="text-primary" />
-            <span className="text-[13.5px] font-bold text-primary">New Meal</span>
-          </button>
-        )}
-
-        <div className="flex flex-col gap-2.5">
-          {isLoading ? (
-            <div className="py-8 flex justify-center">
-              <div className="w-6 h-6 rounded-full border-2 border-[#EEF1F7] border-t-balance animate-spin" />
-            </div>
-          ) : (data ?? []).length === 0 ? (
-            <EmptyState icon="bookmark" title="No saved meals yet" subtitle="Create a reusable meal template above" />
-          ) : (
-            (data ?? []).map((meal) => (
-              <Card key={meal.id} onClick={() => navigate(`/nutrition/meals/${meal.id}`)} className="p-4 flex items-center gap-3.5">
+      {isLoading ? (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <SkeletonTrackerCard key={i} variant="list" />
+          ))}
+        </div>
+      ) : (data ?? []).length === 0 ? (
+        <Card>
+          <EmptyState
+            icon="bookmark"
+            tone="balance"
+            title="No saved meals yet"
+            subtitle="Save meals you eat often, like your usual breakfast, and log them in one tap."
+            action={<Button onClick={() => setCreating(true)}>Create your first meal</Button>}
+          />
+        </Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {(data ?? []).map((meal) => (
+            <Card key={meal.id} onClick={() => navigate(`/nutrition/meals/${meal.id}`)} className="p-4">
+              <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-balance-soft flex items-center justify-center shrink-0">
-                  <Icon name="fork" size={19} className="text-balance" />
+                  <Icon name="bookmark" size={19} className="text-balance" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[14px] font-bold text-text">{meal.name}</div>
+                  <div className="text-[14.5px] font-bold text-text truncate">{meal.name}</div>
                   <div className="text-[12px] text-muted font-medium mt-0.5">
                     {meal.items.length} item{meal.items.length === 1 ? '' : 's'} · {Math.round(meal.total_nutrition.calories_kcal)} kcal
                   </div>
                 </div>
                 <Icon name="chevronRight" size={17} className="text-muted shrink-0" />
-              </Card>
-            ))
-          )}
+              </div>
+              {meal.items.length ? (
+                <div className="text-[12px] text-muted mt-3 truncate">{meal.items.map((i) => prettyFoodName(i.food.name)).join(', ')}</div>
+              ) : null}
+            </Card>
+          ))}
         </div>
-      </div>
+      )}
+
+      {creating ? <CreateMealDialog onClose={() => setCreating(false)} /> : null}
     </div>
+  )
+}
+
+function CreateMealDialog({ onClose }: { onClose: () => void }) {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const [name, setName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  const createMutation = useMutation({
+    mutationFn: () => meals.create(name.trim()),
+    onSuccess: (meal) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.meals })
+      navigate(`/nutrition/meals/${meal.id}`)
+    },
+    onError: (err) => setError(errorMessage(err)),
+    meta: { successMessage: 'Meal created. Now add some foods', inlineError: true },
+  })
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    createMutation.mutate()
+  }
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title="New saved meal"
+      size="sm"
+      footer={
+        <>
+          <Button variant="secondary" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button size="sm" type="submit" form="create-meal" loading={createMutation.isPending} disabled={!name.trim()}>
+            Create
+          </Button>
+        </>
+      }
+    >
+      <form id="create-meal" onSubmit={submit} className="flex flex-col gap-3">
+        <FormError message={error} />
+        <FormField id="meal-name" label="Name" placeholder="e.g. Breakfast bowl" value={name} onChange={(e) => setName(e.target.value)} autoFocus maxLength={100} required />
+        <div className="flex flex-wrap gap-1.5">
+          {NAME_IDEAS.map((idea) => (
+            <button key={idea} type="button" onClick={() => setName(idea)} className="press px-2.5 py-1 rounded-lg text-[12px] font-semibold bg-subtle text-muted hover:text-text cursor-pointer">
+              {idea}
+            </button>
+          ))}
+        </div>
+      </form>
+    </Dialog>
   )
 }

@@ -70,7 +70,14 @@ class USDAProvider(NutritionProvider):
             amount = entry.get("amount")
             if amount is None or not name:
                 continue
-            nutrients_by_name[name] = (amount, nutrient.get("unitName", ""))
+            unit = nutrient.get("unitName", "")
+            # USDA often lists Energy twice (kcal and kJ) under the same name. Keep kcal;
+            # Foundation foods may only report "Energy (Atwater General Factors)".
+            if name.startswith("Energy"):
+                if unit.lower() != "kcal":
+                    continue
+                name = "Energy"
+            nutrients_by_name[name] = (amount, unit)
 
         def macro(field_name: str) -> float:
             nutrient_name = _MACRO_NUTRIENT_NAMES[field_name]

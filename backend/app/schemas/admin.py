@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.food_catalog import FoodCategoryRead
+
 
 class AdminUserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -35,3 +37,23 @@ class AdminFoodUpdate(BaseModel):
     fiber_g: float | None = Field(default=None, ge=0)
     sugar_g: float | None = Field(default=None, ge=0)
     sodium_mg: float | None = Field(default=None, ge=0)
+
+
+class AdminFoodListItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    name: str
+    category: FoodCategoryRead | None
+    is_active: bool
+    external_source_name: str | None
+    created_at: datetime
+
+
+class AdminStats(BaseModel):
+    total_users: int
+    active_users: int
+    verified_users: int
+    admins: int
+    total_foods: int
+    active_foods: int
+    food_categories: int

@@ -22,4 +22,6 @@ export interface ProfileUpdateInput {
 export const profile = {
   get: () => api.get<ProfileRead>('/profile/me'),
   update: (updates: ProfileUpdateInput) => api.patch<ProfileRead>('/profile/me', updates),
+  uploadAvatar: (data_url: string) => api.put<ProfileRead>('/profile/me/avatar', { data_url }),
+  removeAvatar: () => api.del<ProfileRead>('/profile/me/avatar'),
 }

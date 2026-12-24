@@ -1,0 +1,54 @@
+# HealthHub local stack.
+#
+#   docker compose up -d db          # just Postgres (what `npm run dev` uses)
+#   docker compose --profile full up --build   # Postgres + API + web on http://localhost:8080
+#
+name: healthhub
+
+services:
+  db:
+    image: postgres:16
+    container_name: healthhub-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: healthhub
+      POSTGRES_PASSWORD: healthhub
+      POSTGRES_DB: healthhub
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthhub -d healthhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    profiles: ["full"]
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://healthhub:healthhub@db:5432/healthhub
+      CORS_ORIGINS: http://localhost:8080
+      FRONTEND_URL: http://localhost:8080
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-compose-only-not-for-production}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    profiles: ["full"]
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+    name: healthhub-pgdata
