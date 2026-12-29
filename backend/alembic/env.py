@@ -36,7 +36,8 @@ from app.models.meal import SavedFood, Meal, MealItem  # noqa: F401
 from app.models.meal_log import MealLog, MealLogItem  # noqa: F401
 from app.models.nutrition_goal import NutritionGoal  # noqa: F401
 
-config.set_main_option("sqlalchemy.url", settings.database_url)
+# "%" is special to configparser, so escape it (URL-encoded passwords contain it).
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
